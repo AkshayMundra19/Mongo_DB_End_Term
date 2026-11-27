@@ -1,0 +1,50 @@
+{
+  "scenario": "Scenario 2.2 - Sales Report",
+  "database": "sales",
+  "collection": "orders",
+  "steps": [
+    {
+      "step": 1,
+      "description": "Switch to sales database and insert six orders into orders collection",
+      "commands": [
+        "use sales",
+        "db.orders.insertMany([\n  { orderId: 1, customer: \"Arun\", product: \"Laptop\", category: \"Electronics\", qty: 1, price: 55000 },\n  { orderId: 2, customer: \"Divya\", product: \"Mouse\", category: \"Electronics\", qty: 2, price: 500 },\n  { orderId: 3, customer: \"Arun\", product: \"Notebook\", category: \"Stationery\", qty: 10, price: 40 },\n  { orderId: 4, customer: \"Meena\", product: \"Pen\", category: \"Stationery\", qty: 20, price: 10 },\n  { orderId: 5, customer: \"Divya\", product: \"Headphones\", category: \"Electronics\", qty: 1, price: 1500 },\n  { orderId: 6, customer: \"Karthik\", product: \"Chair\", category: \"Furniture\", qty: 2, price: 3500 }\n])"
+      ]
+    },
+    {
+      "step": 2,
+      "description": "Use $match and $project to list only Electronics orders (show orderId and product)",
+      "commands": [
+        "db.orders.aggregate([\n  { $match: { category: \"Electronics\" } },\n  { $project: { _id: 0, orderId: 1, product: 1 } }\n])"
+      ]
+    },
+    {
+      "step": 3,
+      "description": "Use $project with $multiply to show line total (qty * price) of every order",
+      "commands": [
+        "db.orders.aggregate([\n  { $project: { _id: 0, orderId: 1, customer: 1, lineTotal: { $multiply: [\"$qty\", \"$price\"] } } }\n])"
+      ]
+    },
+    {
+      "step": 4,
+      "description": "Use $group with $sum to find total quantity sold in each category",
+      "commands": [
+        "db.orders.aggregate([\n  { $group: { _id: \"$category\", totalQty: { $sum: \"$qty\" } } }\n])"
+      ]
+    },
+    {
+      "step": 5,
+      "description": "Report revenue and average price for each category, highest revenue first, using $sum, $avg and $sort",
+      "commands": [
+        "db.orders.aggregate([\n  { $group: { _id: \"$category\", revenue: { $sum: { $multiply: [\"$qty\", \"$price\"] } }, avgPrice: { $avg: \"$price\" } } },\n  { $sort: { revenue: -1 } }\n])"
+      ]
+    },
+    {
+      "step": 6,
+      "description": "Find top two customers by total spend using $group, $sort and $limit",
+      "commands": [
+        "db.orders.aggregate([\n  { $group: { _id: \"$customer\", spent: { $sum: { $multiply: [\"$qty\", \"$price\"] } } } },\n  { $sort: { spent: -1 } },\n  { $limit: 2 }\n])"
+      ]
+    }
+  ]
+}

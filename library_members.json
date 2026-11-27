@@ -1,0 +1,60 @@
+{
+  "scenario": "Scenario 2.1 - Library Members",
+  "database": "library",
+  "collection": "members",
+  "steps": [
+    {
+      "step": 1,
+      "description": "Create library database, insert four members with embedded address and borrowed array, list databases and collections",
+      "commands": [
+        "use library",
+        "db.members.insertMany([\n  { name: \"Ravi\", address: { city: \"Chennai\", pin: \"600001\" }, borrowed: [\"Python Basics\", \"MongoDB Guide\"], fee: 0 },\n  { name: \"Sita\", address: { city: \"Madurai\", pin: \"625001\" }, borrowed: [\"MongoDB Guide\"], fee: 50 },\n  { name: \"Kumar\", address: { city: \"Chennai\", pin: \"600028\" }, borrowed: [], fee: 0 },\n  { name: \"Lakshmi\", address: { city: \"Coimbatore\", pin: \"641001\" }, borrowed: [\"Python Basics\"], fee: 120 }\n])",
+        "show dbs",
+        "show collections"
+      ]
+    },
+    {
+      "step": 2,
+      "description": "Find members who live in Chennai using dot notation",
+      "commands": [
+        "db.members.find({ 'address.city': 'Chennai' }, { _id: 0, name: 1, address: 1 })"
+      ]
+    },
+    {
+      "step": 3,
+      "description": "Find members who have borrowed 'MongoDB Guide'",
+      "commands": [
+        "db.members.find({ borrowed: 'MongoDB Guide' }, { _id: 0, name: 1, borrowed: 1 })"
+      ]
+    },
+    {
+      "step": 4,
+      "description": "Find members who have borrowed both 'Python Basics' and 'MongoDB Guide' using $all",
+      "commands": [
+        "db.members.find({ borrowed: { $all: ['Python Basics', 'MongoDB Guide'] } }, { _id: 0, name: 1 })"
+      ]
+    },
+    {
+      "step": 5,
+      "description": "Find members who have not borrowed any book using $size",
+      "commands": [
+        "db.members.find({ borrowed: { $size: 0 } }, { _id: 0, name: 1 })"
+      ]
+    },
+    {
+      "step": 6,
+      "description": "Change Sita's city to Chennai using dot notation and $set",
+      "commands": [
+        "db.members.updateOne({ name: 'Sita' }, { $set: { 'address.city': 'Chennai' } })"
+      ]
+    },
+    {
+      "step": 7,
+      "description": "Count members who owe a fee greater than zero, then drop collection to clean up",
+      "commands": [
+        "db.members.countDocuments({ fee: { $gt: 0 } })",
+        "db.members.drop()"
+      ]
+    }
+  ]
+}
